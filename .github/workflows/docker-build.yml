@@ -15,14 +15,18 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+
       - name: SonarCloud Scan
         uses: SonarSource/sonarqube-scan-action@v5.0.0
+        with:
+          args: >
+            -Dsonar.projectKey=escael01_evaluacion3-ciclo-vida-software-fork
+            -Dsonar.organization=escael01
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_PROJECT_KEY: escael01_evaluacion3-ciclo-vida-software-fork
-          SONAR_ORGANIZATION: escael01
 
   build:
+    name: Build, Test and Publish Docker Image
     runs-on: ubuntu-latest
     needs: sonarcloud   # asegura que primero corra SonarCloud
     steps:
@@ -41,7 +45,5 @@ jobs:
       - name: Tag Docker image
         run: docker tag evaluacion3-app:latest ${{ secrets.DOCKER_USERNAME }}/evaluacion3-app:latest
 
-      - name: Push Docker image
-        run: docker push ${{ secrets.DOCKER_USERNAME }}/evaluacion3-app:latest
       - name: Push Docker image
         run: docker push ${{ secrets.DOCKER_USERNAME }}/evaluacion3-app:latest
