@@ -1,0 +1,57 @@
+name: Build, Test and Publish Docker Image
+
+on:
+  push:
+    branches: [ "develop" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  sonarcloud:
+    if: github.event_name == 'pull_request'
+    name: SonarCloud Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@v5.0.0
+        with:
+          args: >
+            -Dsonar.projectKey=escael01_evaluacion3-ciclo-vida-software-fork
+            -Dsonar.organization=escael01
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  build:
+    if: github.event_name == 'push'
+    name: Build, Test and Publish Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: docker build -t evaluacion3-app .
+
+      - name: Run unit tests inside container
+        run: docker run evaluacion3-app npm test
+
+      - name: Login to Docker Hub
+        env:
+          DOCKER_USER: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASS: ${{ secrets.DOCKER_PASSWORD }}
+        run: echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+
+      - name: Tag Docker image
+        env:
+          DOCKER_USER: ${{ secrets.DOCKER_USERNAME }}
+        run: docker tag evaluacion3-app:latest $DOCKER_USER/evaluacion3-app:latest
+
+      - name: Push Docker image
+        env:
+          DOCKER_USER: ${{ secrets.DOCKER_USERNAME }}
+        run: docker push $DOCKER_USER/evaluacion3-app:latest
