@@ -16,7 +16,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@v5.0.0
+        uses: SonarSource/sonarqube-scan-action@v5.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_PROJECT_KEY: escael01_evaluacion3-ciclo-vida-software-fork
@@ -41,5 +41,7 @@ jobs:
       - name: Tag Docker image
         run: docker tag evaluacion3-app:latest ${{ secrets.DOCKER_USERNAME }}/evaluacion3-app:latest
 
+      - name: Push Docker image
+        run: docker push ${{ secrets.DOCKER_USERNAME }}/evaluacion3-app:latest
       - name: Push Docker image
         run: docker push ${{ secrets.DOCKER_USERNAME }}/evaluacion3-app:latest
