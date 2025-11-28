@@ -1,4 +1,4 @@
-name: Build Docker Image
+name: Build and Test Docker Image
 
 on:
   push:
@@ -13,3 +13,6 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t evaluacion3-app .
+
+      - name: Run unit tests inside container
+        run: docker run evaluacion3-app npm test
